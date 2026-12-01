@@ -11,6 +11,9 @@
   const counter = byId('trail-counter');
   const logout = byId('trail-logout');
   const map = byId('trail-map');
+  const startTime = byId('trail-start-time');
+  const startTimeValue = startTime.querySelector('time');
+  const startButton = byId('trail-start');
   const answerForm = byId('trail-answer-form');
   const answerInput = byId('trail-answer');
   const answerButton = answerForm.querySelector('button');
@@ -18,9 +21,31 @@
   let state;
   let busy = false;
 
-  function remember(value) {
+  function savedInvite() {
     try {
-      if (value) sessionStorage.setItem(storageKey, value);
+      const saved = JSON.parse(localStorage.getItem(storageKey));
+      if (saved?.expires > Date.now()) return saved;
+      localStorage.removeItem(storageKey);
+    } catch {
+      // Session storage is available as a fallback.
+    }
+  }
+
+  function remember(value) {
+    let storedLocally = false;
+    try {
+      if (!value) localStorage.removeItem(storageKey);
+      else if (savedInvite()?.code !== value) {
+        localStorage.setItem(storageKey, JSON.stringify({
+          code: value, expires: Date.now() + 48 * 60 * 60 * 1000,
+        }));
+      }
+      storedLocally = true;
+    } catch {
+      // Keep using this tab when persistent storage is blocked.
+    }
+    try {
+      if (value && !storedLocally) sessionStorage.setItem(storageKey, value);
       else sessionStorage.removeItem(storageKey);
     } catch {
       // The trail also works when the browser blocks storage.
@@ -50,14 +75,22 @@
     logout.hidden = false;
     card.hidden = false;
     const upcoming = next.phase === 'upcoming';
-    counter.textContent = upcoming ? '' : next.phase === 'question'
+    const atStart = next.phase === 'start';
+    counter.textContent = upcoming || atStart ? '' : next.phase === 'question'
       ? 'Opdracht ' + (next.solved + 1) + ' van ' + next.total
       : 'Laatste aanwijzing';
     title.textContent = upcoming ? 'Je trail staat klaar' : next.card.title;
     copy.textContent = upcoming ? 'Je eerste aanwijzing verschijnt op ' + new Intl.DateTimeFormat(
       'nl-BE', { dateStyle: 'long', timeStyle: 'short', timeZone: 'Europe/Brussels' }
     ).format(new Date(next.revealAt)) + '.' : next.card.text;
+    startTime.hidden = !atStart;
+    startButton.hidden = !atStart;
+    if (atStart) {
+      startTimeValue.dateTime = next.time;
+      startTimeValue.textContent = next.time.replace(':', '.') + ' uur';
+    }
     map.hidden = !next.card?.map;
+    map.textContent = atStart ? 'Bekijk parkeerlocatie ↗' : 'Open kaart ↗';
     if (next.card?.map) map.href = next.card.map;
     else map.removeAttribute('href');
     answerForm.hidden = next.phase !== 'question';
@@ -74,6 +107,7 @@
     busy = true;
     login.querySelector('button').disabled = true;
     answerButton.disabled = true;
+    startButton.disabled = true;
     logout.disabled = true;
     try {
       const response = await fetch(endpoint + path, {
@@ -103,7 +137,7 @@
       if (!response.ok) throw new Error('Trail request failed');
       const next = await response.json();
       const stateChanged = !state || state.phase !== next.phase || state.solved !== next.solved;
-      remember(code);
+      if (!state) remember(code);
       if (stateChanged) render(next);
       if (stateChanged || status.dataset.connection === 'lost') {
         message(path === '/trail/answer' && next.phase === 'question'
@@ -117,6 +151,7 @@
       busy = false;
       login.querySelector('button').disabled = false;
       answerButton.disabled = false;
+      startButton.disabled = false;
       logout.disabled = false;
     }
   }
@@ -126,6 +161,11 @@
     code = codeInput.value.trim().toUpperCase();
     message('');
     void update('/trail/state');
+  });
+  startButton.addEventListener('click', () => {
+    if (state?.phase !== 'start') return;
+    message('');
+    void update('/trail/state?start=1');
   });
   answerForm.addEventListener('submit', (event) => {
     event.preventDefault();
@@ -140,14 +180,14 @@
   });
 
   try {
-    code = sessionStorage.getItem(storageKey) ?? '';
+    code = savedInvite()?.code ?? sessionStorage.getItem(storageKey) ?? '';
     if (code) void update('/trail/state');
   } catch {
     // Login is still available.
   }
   setInterval(() => {
     if (code && state && state.phase !== 'final' && !document.hidden) {
-      void update('/trail/state');
+      void update(state.phase === 'question' && state.solved === 0 ? '/trail/state?start=1' : '/trail/state');
     }
   }, 4000);
 })();

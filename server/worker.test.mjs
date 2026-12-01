@@ -93,3 +93,25 @@ test('toegang vóór het onthullingsuur geeft geen aanwijzing en aanvaardt geen 
   assert.equal((await request('answer', guest, { step: 0, answer: 'bank' })).status, 409);
   assert.equal((await request('state', guest, undefined, 'https://other.example')).status, 403);
 });
+
+test('een startscherm toont parking en startuur vóór de eerste opdracht', async (t) => {
+  const start = {
+    title: 'Jullie vertrekpunt', text: 'Parkeer bij het aangeduide punt.',
+    time: '10:00', map: 'https://maps.example.test/parking',
+  };
+  const { request, close } = fixture({ ...example, start });
+  t.after(close);
+  assert.equal((await request('state', 'TEST-INVALID-000000')).status, 401);
+  const welcome = await request('state', guest).then(r => r.json());
+  assert.deepEqual(welcome, {
+    role: 'guest', phase: 'start', time: '10:00',
+    card: { title: start.title, text: start.text, map: start.map },
+  });
+  const first = await request('state?start=1', guest).then(r => r.json());
+  assert.equal(first.phase, 'question');
+  assert.equal(first.card.title, example.steps[0].title);
+  await request('answer', guest, { step: 0, answer: 'bank' });
+  const returning = await request('state', guest).then(r => r.json());
+  assert.equal(returning.solved, 1);
+  assert.equal(returning.card.title, example.steps[1].title);
+});

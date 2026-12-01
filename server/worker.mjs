@@ -35,6 +35,7 @@ function card(source) {
 function getTrail(rawConfig) {
   const trail = JSON.parse(rawConfig);
   if (!trail.id || !Array.isArray(trail.steps) || !trail.steps.length
+      || (trail.start && (!trail.start.map || !/^([01]\d|2[0-3]):[0-5]\d$/.test(trail.start.time)))
       || (trail.revealAt && !Number.isFinite(Date.parse(trail.revealAt)))) {
     throw new Error('Invalid trail configuration');
   }
@@ -47,10 +48,13 @@ async function getState(db, trailId) {
   ).bind(trailId).first() ?? { solved: 0 };
 }
 
-function participantView(trail, { solved }) {
+function participantView(trail, { solved }, startRequested) {
   const total = trail.steps.length;
   if (trail.revealAt && Date.now() < Date.parse(trail.revealAt)) {
     return { phase: 'upcoming', revealAt: trail.revealAt };
+  }
+  if (trail.start && solved === 0 && !startRequested) {
+    return { phase: 'start', time: trail.start.time, card: card(trail.start) };
   }
   if (solved < total) {
     return { phase: 'question', solved, total, card: card(trail.steps[solved]) };
@@ -69,7 +73,8 @@ export default {
       headers['Access-Control-Allow-Methods'] = 'GET, POST, OPTIONS';
     }
     const json = (body, status = 200) => Response.json(body, { status, headers });
-    const path = new URL(request.url).pathname;
+    const url = new URL(request.url);
+    const path = url.pathname;
     if (!routes.has(path)) return json({ error: 'not_found' }, 404);
     if (origin && !allowedOrigins.includes(origin)) return json({ error: 'forbidden' }, 403);
     if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers });
@@ -112,7 +117,7 @@ export default {
         }
       }
 
-      return json({ role: 'guest', ...participantView(trail, state) });
+      return json({ role: 'guest', ...participantView(trail, state, url.searchParams.get('start') === '1') });
     } catch (error) {
       console.error('Trail request failed', error.name);
       return json({ error: 'unavailable' }, 503);

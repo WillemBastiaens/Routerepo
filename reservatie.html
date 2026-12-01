@@ -12,7 +12,7 @@
   <link rel="stylesheet" href="assets/trail.css">
   <script defer src="assets/app.js"></script>
   <script defer src="assets/trail-config.js"></script>
-  <script defer src="assets/trail.js?v=2"></script>
+  <script defer src="assets/trail.js?v=3"></script>
 </head>
 <body class="subpage trail-page">
   <a class="skip" href="#main">Naar inhoud</a>
@@ -44,8 +44,10 @@
       <section id="trail-card" class="trail-stage" aria-labelledby="trail-title" hidden>
         <span class="eyebrow" id="trail-counter"></span>
         <h2 id="trail-title" tabindex="-1"></h2>
+        <p id="trail-start-time" hidden>Startuur <strong><time></time></strong></p>
         <p id="trail-copy"></p>
         <a id="trail-map" class="text-link" target="_blank" rel="noopener noreferrer" hidden>Open kaart ↗</a>
+        <div><button id="trail-start" type="button" class="btn btn-primary" hidden>Start wandeling <span aria-hidden="true">↗</span></button></div>
         <form id="trail-answer-form" method="post" hidden>
           <label for="trail-answer">Jullie antwoord</label>
           <input id="trail-answer" type="text" autocomplete="off" maxlength="120" required>
