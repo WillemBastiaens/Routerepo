@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="nl-BE">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow, noarchive">
+  <meta name="referrer" content="no-referrer">
+  <meta name="theme-color" content="#18372e">
+  <title>Trailbeheer — Hidden Trails</title>
+  <link rel="icon" href="assets/mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/style.css">
+  <link rel="stylesheet" href="assets/trail.css">
+  <script defer src="assets/app.js"></script>
+  <script defer src="assets/trail-config.js"></script>
+  <script defer src="assets/trail.js"></script>
+</head>
+<body class="subpage trail-page">
+  <a class="skip" href="#main">Naar inhoud</a>
+  <header class="site-header">
+    <div class="wrap nav-wrap">
+      <a class="brand" href="index.html">
+        <img src="assets/mark.svg" alt="" width="40" height="40">
+        <span>hidden<span>trails.</span><small>DISCOVER THE UNEXPECTED</small></span>
+      </a>
+      <a class="text-link back-link" href="index.html">← Terug naar home</a>
+    </div>
+  </header>
+  <main id="main" class="booking-main" data-trail-role="guide">
+    <div class="booking-art">
+      <div>
+        <h1>Trail<em>beheer.</em></h1>
+        <p>Volg de wandeling en geef de laatste aanwijzing vrij.</p>
+      </div>
+    </div>
+    <div class="booking-body">
+      <form id="trail-login" method="post">
+        <h2>Open Trailbeheer</h2>
+        <label for="trail-code">Beheercode</label>
+        <input id="trail-code" type="password" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="64" required>
+        <button type="submit" class="btn btn-primary">Open Trailbeheer <span aria-hidden="true">↗</span></button>
+      </form>
+      <noscript><p>Schakel JavaScript in om je trail te openen.</p></noscript>
+      <div class="booking-status" id="trail-status" role="status" hidden></div>
+      <section id="trail-card" class="trail-stage" aria-labelledby="trail-title" hidden>
+        <span class="eyebrow" id="trail-counter"></span>
+        <h2 id="trail-title" tabindex="-1"></h2>
+        <p id="trail-copy"></p>
+        <button id="trail-release" type="button" class="btn btn-primary" disabled>Geef laatste aanwijzing vrij</button>
+      </section>
+      <button id="trail-logout" type="button" class="btn btn-outline trail-logout" hidden>Afmelden</button>
+    </div>
+  </main>
+  <footer class="footer">
+    <div class="wrap footer-bottom">
+      <span>© <span data-year>2026</span> Hidden Trails</span>
+      <a href="privacy.html">Privacy</a>
+    </div>
+  </footer>
+</body>
+</html>

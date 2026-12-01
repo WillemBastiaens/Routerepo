@@ -1,0 +1,12 @@
+.trail-page [hidden] { display: none !important; }
+.trail-stage { margin-block: 1.5rem; }
+.trail-stage h2 { margin-bottom: .7rem; }
+.trail-stage p { margin-bottom: 1rem; white-space: pre-line; }
+.trail-stage a { display: inline-block; margin-bottom: 1rem; }
+.trail-stage form { max-width: 24rem; }
+.trail-stage h2:focus { outline: none; }
+#trail-answer { text-transform: none; }
+.trail-logout { margin-top: 1rem; }
+.trail-page button:disabled { opacity: .55; cursor: default; transform: none; }
+.trail-page .booking-status { margin-block: 1rem; }
+.trail-page input { width: 100%; }

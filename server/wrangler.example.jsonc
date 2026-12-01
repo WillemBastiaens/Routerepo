@@ -1,0 +1,15 @@
+{
+  "name": "hidden-trails-api",
+  "main": "worker.mjs",
+  "compatibility_date": "2026-12-01",
+  "vars": {
+    "ALLOWED_ORIGINS": "https://hiddentrails.be,https://www.hiddentrails.be"
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "hidden-trails",
+      "database_id": "VUL_HET_DATABASE_ID_IN"
+    }
+  ]
+}
