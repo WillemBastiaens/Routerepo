@@ -1,5 +1,5 @@
 const routes = new Set(['/trail/state', '/trail/answer', '/trail/release']);
-const codePattern = /^[A-Z0-9][A-Z0-9-]{15,63}$/;
+const codePattern = /^[A-Z0-9][A-Z0-9-]{11,63}$/;
 
 function answerKey(value) {
   return value.normalize('NFKD').replace(/\p{M}/gu, '').toLowerCase()

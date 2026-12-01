@@ -6,8 +6,8 @@ import worker from './worker.mjs';
 
 const example = JSON.parse(readFileSync(new URL('./trail.example.json', import.meta.url), 'utf8'));
 const migration = readFileSync(new URL('./migrations/0001_trail_state.sql', import.meta.url), 'utf8');
-const guest = 'TEST-GUEST-ONLY-12345678';
-const guide = 'TEST-GUIDE-ONLY-87654321';
+const guest = 'HT-TESTGUEST';
+const guide = 'HT-TESTGUIDE';
 
 function fixture(trail = example) {
   const sqlite = new DatabaseSync(':memory:');
