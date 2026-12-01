@@ -81,7 +81,7 @@
       ? 'Opdracht ' + (next.solved + 1) + ' van ' + next.total
       : 'Laatste aanwijzing';
     title.textContent = upcoming ? 'Je trail staat klaar' : next.card.title;
-    copy.textContent = upcoming ? 'Je eerste aanwijzing verschijnt op ' + new Intl.DateTimeFormat(
+    copy.textContent = upcoming ? 'De startlocatie en praktische info verschijnen op ' + new Intl.DateTimeFormat(
       'nl-BE', { dateStyle: 'long', timeStyle: 'short', timeZone: 'Europe/Brussels' }
     ).format(new Date(next.revealAt)) + '.' : next.card.text;
     startTime.hidden = !atStart;
@@ -131,7 +131,7 @@
       });
       if (response.status === 401) {
         reset();
-        message('Controleer je code en probeer opnieuw.');
+        message('Deze boekingscode is ongeldig. Neem de code uit je laatste bevestigingsmail over.');
         return;
       }
       if (response.status === 422) {
