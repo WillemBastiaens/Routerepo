@@ -13,6 +13,7 @@
   const map = byId('trail-map');
   const startTime = byId('trail-start-time');
   const startTimeValue = startTime.querySelector('time');
+  const startAvailability = byId('trail-start-availability');
   const startButton = byId('trail-start');
   const answerForm = byId('trail-answer-form');
   const answerInput = byId('trail-answer');
@@ -85,6 +86,14 @@
     ).format(new Date(next.revealAt)) + '.' : next.card.text;
     startTime.hidden = !atStart;
     startButton.hidden = !atStart;
+    startAvailability.hidden = !atStart || next.canStart !== false;
+    if (!startAvailability.hidden) {
+      const opensAt = new Intl.DateTimeFormat('nl-BE', {
+        weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit',
+        timeZone: 'Europe/Brussels',
+      }).format(new Date(next.opensAt));
+      startAvailability.textContent = 'De startknop werkt vanaf ' + opensAt + '.';
+    }
     if (atStart) {
       startTimeValue.dateTime = next.time;
       startTimeValue.textContent = next.time.replace(':', '.') + ' uur';
@@ -136,7 +145,8 @@
       }
       if (!response.ok) throw new Error('Trail request failed');
       const next = await response.json();
-      const stateChanged = !state || state.phase !== next.phase || state.solved !== next.solved;
+      const stateChanged = !state || state.phase !== next.phase || state.solved !== next.solved
+        || state.canStart !== next.canStart;
       if (!state) remember(code);
       if (stateChanged) render(next);
       if (stateChanged || status.dataset.connection === 'lost') {
@@ -151,7 +161,7 @@
       busy = false;
       login.querySelector('button').disabled = false;
       answerButton.disabled = false;
-      startButton.disabled = false;
+      startButton.disabled = state?.canStart === false;
       logout.disabled = false;
     }
   }
@@ -163,7 +173,7 @@
     void update('/trail/state');
   });
   startButton.addEventListener('click', () => {
-    if (state?.phase !== 'start') return;
+    if (state?.phase !== 'start' || state.canStart === false) return;
     message('');
     void update('/trail/state?start=1');
   });

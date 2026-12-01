@@ -104,7 +104,7 @@ test('een startscherm toont parking en startuur vóór de eerste opdracht', asyn
   assert.equal((await request('state', 'TEST-INVALID-000000')).status, 401);
   const welcome = await request('state', guest).then(r => r.json());
   assert.deepEqual(welcome, {
-    role: 'guest', phase: 'start', time: '10:00',
+    role: 'guest', phase: 'start', time: '10:00', canStart: true,
     card: { title: start.title, text: start.text, map: start.map },
   });
   const first = await request('state?start=1', guest).then(r => r.json());
@@ -114,4 +114,34 @@ test('een startscherm toont parking en startuur vóór de eerste opdracht', asyn
   const returning = await request('state', guest).then(r => r.json());
   assert.equal(returning.solved, 1);
   assert.equal(returning.card.title, example.steps[1].title);
+});
+
+test('de parking is vooraf zichtbaar en de wandeling opent exact op het ingestelde uur', async (t) => {
+  const start = {
+    title: 'Jullie vertrekpunt', text: 'Parkeer bij het aangeduide punt.',
+    time: '10:00', map: 'https://maps.example.test/parking',
+    opensAt: '2100-01-03T09:30:00+01:00',
+  };
+  const { request, close } = fixture({ ...example, start });
+  t.after(close);
+  const opensAt = Date.parse(start.opensAt);
+  let now = opensAt - 12 * 60 * 60 * 1000;
+  t.mock.method(Date, 'now', () => now);
+  const evening = await request('state', guest).then(r => r.json());
+  assert.equal(evening.phase, 'start');
+  assert.equal(evening.card.map, start.map);
+  assert.equal(evening.time, '10:00');
+  assert.equal(evening.opensAt, start.opensAt);
+  assert.equal(evening.canStart, false);
+
+  now = opensAt - 1;
+  assert.deepEqual(await request('state?start=1', guest).then(r => r.json()), evening);
+  assert.equal((await request('answer', guest, { step: 0, answer: 'bank' })).status, 409);
+
+  now = opensAt;
+  assert.equal((await request('state', guest).then(r => r.json())).canStart, true);
+  const first = await request('state?start=1', guest).then(r => r.json());
+  assert.equal(first.phase, 'question');
+  assert.equal(first.solved, 0);
+  assert.equal(first.card.title, example.steps[0].title);
 });

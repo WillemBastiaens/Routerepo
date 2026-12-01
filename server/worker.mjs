@@ -35,7 +35,8 @@ function card(source) {
 function getTrail(rawConfig) {
   const trail = JSON.parse(rawConfig);
   if (!trail.id || !Array.isArray(trail.steps) || !trail.steps.length
-      || (trail.start && (!trail.start.map || !/^([01]\d|2[0-3]):[0-5]\d$/.test(trail.start.time)))
+      || (trail.start && (!trail.start.map || !/^([01]\d|2[0-3]):[0-5]\d$/.test(trail.start.time)
+        || (trail.start.opensAt && !Number.isFinite(Date.parse(trail.start.opensAt)))))
       || (trail.revealAt && !Number.isFinite(Date.parse(trail.revealAt)))) {
     throw new Error('Invalid trail configuration');
   }
@@ -48,13 +49,16 @@ async function getState(db, trailId) {
   ).bind(trailId).first() ?? { solved: 0 };
 }
 
-function participantView(trail, { solved }, startRequested) {
+function participantView(trail, { solved }, startRequested, upcoming, startLocked) {
   const total = trail.steps.length;
-  if (trail.revealAt && Date.now() < Date.parse(trail.revealAt)) {
+  if (upcoming) {
     return { phase: 'upcoming', revealAt: trail.revealAt };
   }
-  if (trail.start && solved === 0 && !startRequested) {
-    return { phase: 'start', time: trail.start.time, card: card(trail.start) };
+  if (trail.start && (startLocked || (solved === 0 && !startRequested))) {
+    return {
+      phase: 'start', time: trail.start.time, card: card(trail.start),
+      canStart: !startLocked, ...(startLocked ? { opensAt: trail.start.opensAt } : {}),
+    };
   }
   if (solved < total) {
     return { phase: 'question', solved, total, card: card(trail.steps[solved]) };
@@ -87,11 +91,14 @@ export default {
       if (!await matchesCode(code, env.GUEST_CODE)) return json({ error: 'code' }, 401);
 
       const trail = getTrail(env.TRAIL_CONFIG);
+      const now = Date.now();
+      const upcoming = Boolean(trail.revealAt && now < Date.parse(trail.revealAt));
+      const startLocked = Boolean(trail.start?.opensAt && now < Date.parse(trail.start.opensAt));
       const total = trail.steps.length;
       const db = env.DB;
       let state = await getState(db, trail.id);
       if (path === '/trail/answer') {
-        if (trail.revealAt && Date.now() < Date.parse(trail.revealAt)) {
+        if (upcoming || startLocked) {
           return json({ error: 'locked' }, 409);
         }
         let input;
@@ -117,7 +124,10 @@ export default {
         }
       }
 
-      return json({ role: 'guest', ...participantView(trail, state, url.searchParams.get('start') === '1') });
+      return json({
+        role: 'guest',
+        ...participantView(trail, state, url.searchParams.get('start') === '1', upcoming, startLocked),
+      });
     } catch (error) {
       console.error('Trail request failed', error.name);
       return json({ error: 'unavailable' }, 503);
