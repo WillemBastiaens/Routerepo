@@ -1,0 +1,78 @@
+.booking-request {
+  border-top: 1px solid var(--line);
+  background: var(--paper);
+}
+
+.booking-request-grid {
+  display: grid;
+  grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr);
+  gap: clamp(32px, 6vw, 88px);
+}
+
+.booking-request-intro p {
+  max-width: 35ch;
+  margin-top: 1rem;
+}
+
+.booking-request-form {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: 18px;
+  padding: clamp(20px, 3vw, 32px);
+  background: var(--cream);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+}
+
+.booking-request-form label {
+  display: grid;
+  gap: 5px;
+  color: var(--ink);
+  font-size: .9rem;
+  font-weight: 700;
+}
+
+.booking-request-form input:not([type="hidden"]),
+.booking-request-form textarea {
+  min-width: 0;
+  width: 100%;
+  min-height: 46px;
+  padding: 9px 11px;
+  font: inherit;
+  font-weight: 400;
+  color: var(--ink);
+  background: var(--paper);
+  border: 1px solid #aebcab;
+  border-radius: 4px;
+}
+
+.booking-request-form textarea {
+  min-height: 94px;
+  resize: vertical;
+}
+
+.booking-request-form textarea:focus-visible {
+  outline: 3px solid #718c3a;
+  outline-offset: 4px;
+}
+
+.booking-request-wide {
+  grid-column: 1 / -1;
+}
+
+.booking-request-actions p {
+  margin-top: 10px;
+  font-size: .82rem;
+}
+
+.booking-request-actions a {
+  text-decoration: underline;
+}
+
+@media (max-width: 740px) {
+  .booking-request-grid,
+  .booking-request-form {
+    grid-template-columns: 1fr;
+  }
+}
