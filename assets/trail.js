@@ -1,7 +1,5 @@
 (() => {
-  const root = document.querySelector('[data-trail-role]');
-  const role = root.dataset.trailRole;
-  const storageKey = 'hidden-trails-' + role;
+  const storageKey = 'hidden-trails-guest';
   const endpoint = window.hiddenTrailsApi?.replace(/\/$/, '');
   const byId = (id) => document.getElementById(id);
   const login = byId('trail-login');
@@ -15,8 +13,7 @@
   const map = byId('trail-map');
   const answerForm = byId('trail-answer-form');
   const answerInput = byId('trail-answer');
-  const answerButton = answerForm?.querySelector('button');
-  const releaseButton = byId('trail-release');
+  const answerButton = answerForm.querySelector('button');
   let code = '';
   let state;
   let busy = false;
@@ -52,20 +49,10 @@
     codeInput.value = '';
     logout.hidden = false;
     card.hidden = false;
-    if (role === 'guide') {
-      title.textContent = next.released ? 'Laatste aanwijzing vrijgegeven' : 'Voortgang';
-      counter.textContent = next.solved + ' van ' + next.total + ' opdrachten opgelost';
-      copy.textContent = next.released ? 'De deelnemers zien nu de laatste aanwijzing.'
-        : next.canRelease ? 'De deelnemers wachten op jouw seintje.'
-        : 'Zodra alle opdrachten opgelost zijn, kun je de laatste aanwijzing vrijgeven.';
-      releaseButton.disabled = !next.canRelease;
-      return;
-    }
-
     const upcoming = next.phase === 'upcoming';
     counter.textContent = upcoming ? '' : next.phase === 'question'
       ? 'Opdracht ' + (next.solved + 1) + ' van ' + next.total
-      : next.phase === 'waiting' ? 'Opdrachten voltooid' : 'Laatste aanwijzing';
+      : 'Laatste aanwijzing';
     title.textContent = upcoming ? 'Je trail staat klaar' : next.card.title;
     copy.textContent = upcoming ? 'Je eerste aanwijzing verschijnt op ' + new Intl.DateTimeFormat(
       'nl-BE', { dateStyle: 'long', timeStyle: 'short', timeZone: 'Europe/Brussels' }
@@ -86,8 +73,7 @@
     }
     busy = true;
     login.querySelector('button').disabled = true;
-    if (answerButton) answerButton.disabled = true;
-    if (releaseButton) releaseButton.disabled = true;
+    answerButton.disabled = true;
     logout.disabled = true;
     try {
       const response = await fetch(endpoint + path, {
@@ -116,17 +102,12 @@
       }
       if (!response.ok) throw new Error('Trail request failed');
       const next = await response.json();
-      if (next.role !== role) {
-        reset();
-        message(role === 'guide' ? 'Gebruik hier de beheercode.' : 'Gebruik hier jullie wandelcode.');
-        return;
-      }
-      const stateChanged = !state || state.phase !== next.phase || state.solved !== next.solved
-        || state.released !== next.released;
+      const stateChanged = !state || state.phase !== next.phase || state.solved !== next.solved;
       remember(code);
       if (stateChanged) render(next);
       if (stateChanged || status.dataset.connection === 'lost') {
-        message(path === '/trail/answer' ? 'Juist! De volgende aanwijzing staat klaar.' : '');
+        message(path === '/trail/answer' && next.phase === 'question'
+          ? 'Juist! De volgende aanwijzing staat klaar.' : '');
       }
       delete status.dataset.connection;
     } catch {
@@ -135,8 +116,7 @@
     } finally {
       busy = false;
       login.querySelector('button').disabled = false;
-      if (answerButton) answerButton.disabled = false;
-      if (releaseButton) releaseButton.disabled = !state?.canRelease;
+      answerButton.disabled = false;
       logout.disabled = false;
     }
   }
@@ -147,14 +127,11 @@
     message('');
     void update('/trail/state');
   });
-  answerForm?.addEventListener('submit', (event) => {
+  answerForm.addEventListener('submit', (event) => {
     event.preventDefault();
     if (state?.phase !== 'question') return;
     message('');
     void update('/trail/answer', { step: state.solved, answer: answerInput.value });
-  });
-  releaseButton?.addEventListener('click', () => {
-    if (state?.canRelease) void update('/trail/release', {});
   });
   logout.addEventListener('click', () => {
     reset();
@@ -169,7 +146,7 @@
     // Login is still available.
   }
   setInterval(() => {
-    if (code && state && !state.released && state.phase !== 'final' && !document.hidden) {
+    if (code && state && state.phase !== 'final' && !document.hidden) {
       void update('/trail/state');
     }
   }, 4000);

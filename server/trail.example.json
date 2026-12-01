@@ -10,12 +10,13 @@
       "title": "Vind het woord",
       "text": "Welk woord krijg je als je de letters T S L I in de juiste volgorde zet?",
       "answers": ["stil"]
+    },
+    {
+      "title": "Raad de kleur",
+      "text": "Welke kleur hebben rijpe citroenen meestal?",
+      "answers": ["geel"]
     }
   ],
-  "waiting": {
-    "title": "Even wachten",
-    "text": "Jullie hebben alle opdrachten opgelost. De laatste aanwijzing verschijnt vanzelf."
-  },
   "final": {
     "title": "Laatste aanwijzing",
     "text": "Dit is de laatste aanwijzing van de testwandeling."

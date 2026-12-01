@@ -1,4 +1,4 @@
-const routes = new Set(['/trail/state', '/trail/answer', '/trail/release']);
+const routes = new Set(['/trail/state', '/trail/answer']);
 const codePattern = /^[A-Z0-9][A-Z0-9-]{11,63}$/;
 
 function answerKey(value) {
@@ -6,23 +6,20 @@ function answerKey(value) {
     .replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
 }
 
-async function classify(code, env) {
-  if (!codePattern.test(code)) return null;
+async function matchesCode(code, guestCode) {
+  if (!codePattern.test(code)) return false;
   const encoder = new TextEncoder();
   const digest = async (value) => new Uint8Array(
     await crypto.subtle.digest('SHA-256', encoder.encode(value))
   );
-  const [submitted, guest, guide] = await Promise.all(
-    [code, env.GUEST_CODE, env.GUIDE_CODE].map(digest)
+  const [submitted, guest] = await Promise.all(
+    [code, guestCode].map(digest)
   );
   let guestDiff = 0;
-  let guideDiff = 0;
   for (let index = 0; index < submitted.length; index += 1) {
     guestDiff |= submitted[index] ^ guest[index];
-    guideDiff |= submitted[index] ^ guide[index];
   }
-  if (guestDiff === 0) return 'guest';
-  return guideDiff === 0 ? 'guide' : null;
+  return guestDiff === 0;
 }
 
 function card(source) {
@@ -46,11 +43,11 @@ function getTrail(rawConfig) {
 
 async function getState(db, trailId) {
   return await db.prepare(
-    'SELECT solved, released FROM trail_state WHERE trail_id = ?'
-  ).bind(trailId).first() ?? { solved: 0, released: 0 };
+    'SELECT solved FROM trail_state WHERE trail_id = ?'
+  ).bind(trailId).first() ?? { solved: 0 };
 }
 
-function participantView(trail, { solved, released }) {
+function participantView(trail, { solved }) {
   const total = trail.steps.length;
   if (trail.revealAt && Date.now() < Date.parse(trail.revealAt)) {
     return { phase: 'upcoming', revealAt: trail.revealAt };
@@ -58,8 +55,7 @@ function participantView(trail, { solved, released }) {
   if (solved < total) {
     return { phase: 'question', solved, total, card: card(trail.steps[solved]) };
   }
-  if (released) return { phase: 'final', solved, total, card: card(trail.final) };
-  return { phase: 'waiting', solved, total, card: card(trail.waiting) };
+  return { phase: 'final', solved, total, card: card(trail.final) };
 }
 
 export default {
@@ -81,13 +77,9 @@ export default {
       return json({ error: 'method' }, 405);
     }
     try {
-      if (!codePattern.test(env.GUEST_CODE ?? '') || !codePattern.test(env.GUIDE_CODE ?? '')
-          || env.GUEST_CODE === env.GUIDE_CODE) throw new Error('Invalid code configuration');
+      if (!codePattern.test(env.GUEST_CODE ?? '')) throw new Error('Invalid code configuration');
       const code = request.headers.get('Authorization')?.match(/^Bearer (.+)$/i)?.[1] ?? '';
-      const role = await classify(code, env);
-      if (!role) return json({ error: 'code' }, 401);
-      const requiredRole = path === '/trail/release' ? 'guide' : path === '/trail/answer' ? 'guest' : null;
-      if (requiredRole && role !== requiredRole) return json({ error: 'forbidden' }, 403);
+      if (!await matchesCode(code, env.GUEST_CODE)) return json({ error: 'code' }, 401);
 
       const trail = getTrail(env.TRAIL_CONFIG);
       const total = trail.steps.length;
@@ -120,22 +112,7 @@ export default {
         }
       }
 
-      if (path === '/trail/release') {
-        if (state.solved !== total) return json({ error: 'too_early' }, 409);
-        await db.prepare('UPDATE trail_state SET released = 1 WHERE trail_id = ? AND solved = ?')
-          .bind(trail.id, total).run();
-        state = await getState(db, trail.id);
-      }
-
-      return json({
-        role,
-        ...(role === 'guest' ? participantView(trail, state) : {
-          solved: state.solved,
-          total,
-          released: !!state.released,
-          canRelease: state.solved === total && !state.released,
-        }),
-      });
+      return json({ role: 'guest', ...participantView(trail, state) });
     } catch (error) {
       console.error('Trail request failed', error.name);
       return json({ error: 'unavailable' }, 503);

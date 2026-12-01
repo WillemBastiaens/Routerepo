@@ -37,7 +37,7 @@ function fixture(trail = example) {
     },
   };
   const env = {
-    DB, GUEST_CODE: guest, GUIDE_CODE: guide,
+    DB, GUEST_CODE: guest,
     ALLOWED_ORIGINS: 'https://hiddentrails.be',
     TRAIL_CONFIG: JSON.stringify(trail),
   };
@@ -51,7 +51,7 @@ function fixture(trail = example) {
   return { request, close: () => sqlite.close() };
 }
 
-test('juiste antwoorden openen de route en alleen de beheercode kan de finale vrijgeven', async (t) => {
+test('juiste antwoorden openen de route en het laatste antwoord opent de finale', async (t) => {
   const { request, close } = fixture();
   t.after(close);
   assert.equal((await request('state', 'TEST-INVALID-000000')).status, 401);
@@ -61,8 +61,8 @@ test('juiste antwoorden openen de route en alleen de beheercode kan de finale vr
   const first = await start.json();
   assert.equal(first.phase, 'question');
   assert.deepEqual(first.card, { title: example.steps[0].title, text: example.steps[0].text });
-  assert.equal((await request('release', guide, {})).status, 409);
-  assert.equal((await request('answer', guide, { step: 0, answer: 'bank' })).status, 403);
+  assert.equal((await request('release', guide, {})).status, 404);
+  assert.equal((await request('answer', guide, { step: 0, answer: 'bank' })).status, 401);
   assert.equal((await request('answer', guest, { step: 0, answer: 'tafel' })).status, 422);
   assert.equal((await request('answer', guest, { step: 1, answer: 'stil' }).then(r => r.json())).solved, 0);
 
@@ -74,20 +74,14 @@ test('juiste antwoorden openen de route en alleen de beheercode kan de finale vr
     assert.equal(result.card.title, example.steps[1].title);
     assert.equal(result.card.answers, undefined);
   }
-  const waiting = await request('answer', guest, { step: 1, answer: 'stil' }).then(r => r.json());
-  assert.equal(waiting.phase, 'waiting');
-  assert.equal(waiting.card.title, example.waiting.title);
-  assert.equal((await request('release', guest, {})).status, 403);
-  assert.equal((await request('state', guide).then(r => r.json())).canRelease, true);
-
-  for (let attempt = 0; attempt < 2; attempt += 1) {
-    const release = await request('release', guide, {}).then(r => r.json());
-    assert.equal(release.released, true);
-    assert.equal(release.card, undefined);
-  }
-  const final = await request('state', guest).then(r => r.json());
+  const third = await request('answer', guest, { step: 1, answer: 'stil' }).then(r => r.json());
+  assert.equal(third.phase, 'question');
+  assert.equal(third.card.title, example.steps[2].title);
+  assert.equal((await request('answer', guest, { step: 2, answer: 'blauw' })).status, 422);
+  const final = await request('answer', guest, { step: 2, answer: 'GEEL' }).then(r => r.json());
   assert.equal(final.phase, 'final');
   assert.equal(final.card.title, example.final.title);
+  assert.deepEqual(await request('state', guest).then(r => r.json()), final);
 });
 
 test('toegang vóór het onthullingsuur geeft geen aanwijzing en aanvaardt geen antwoord', async (t) => {
