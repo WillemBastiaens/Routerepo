@@ -1,1 +1,65 @@
-<!doctype html><html lang="nl-BE"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex, nofollow, noarchive"><meta name="theme-color" content="#18372e"><title>Mijn trail — Hidden Trails</title><link rel="icon" href="assets/mark.svg" type="image/svg+xml"><link rel="stylesheet" href="assets/style.css"><script defer src="assets/app.js"></script></head><body class="subpage"><a class="skip" href="#main">Naar inhoud</a><header class="site-header"><div class="wrap nav-wrap"><a class="brand" href="index.html"><img src="assets/mark.svg" alt="" width="40" height="40"><span>hidden<span>trails.</span><small>DISCOVER THE UNEXPECTED</small></span></a><a class="text-link back-link" href="index.html">← Terug naar home</a></div></header><main id="main" class="booking-main"><div class="booking-art"><div><span class="eyebrow">THE GREAT UNKNOWN</span><h1>Jouw avontuur<br>begint <em>hier.</em></h1><p>De bestemming blijft geheim tot de avond voordien.</p></div></div><div class="booking-body"><span class="eyebrow">MIJN TRAIL / TOEGANG</span><h2>Open je uitnodiging.</h2><p>Heb je een boekingscode ontvangen? Die gebruik je om je wandelinformatie te bekijken.</p><form id="booking-form"><label for="code">Boekingscode</label><input id="code" name="code" placeholder="HT-XXXXXX" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="30" required><button class="btn btn-primary" type="submit">Bekijk mijn trail <span aria-hidden="true">↗</span></button></form><div class="booking-status" id="booking-status" role="status" aria-live="polite" hidden></div><div class="booking-note"><span class="signal"></span><p>De online reservatiemodule is nog niet actief. Heb je vragen over een uitnodiging? Neem contact op met degene van wie je ze ontving.</p></div><a href="index.html#faq" class="text-link">Veelgestelde vragen ↗</a></div></main><footer class="footer"><div class="wrap footer-bottom"><span>© <span data-year>2026</span> Hidden Trails</span><a href="privacy.html">Privacy</a></div></footer></body></html>
+<!doctype html>
+<html lang="nl-BE">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow, noarchive">
+  <meta name="referrer" content="no-referrer">
+  <meta name="theme-color" content="#18372e">
+  <title>Mijn trail — Hidden Trails</title>
+  <link rel="icon" href="assets/mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/style.css">
+  <link rel="stylesheet" href="assets/trail.css">
+  <script defer src="assets/app.js"></script>
+  <script defer src="assets/trail-config.js"></script>
+  <script defer src="assets/trail.js"></script>
+</head>
+<body class="subpage trail-page">
+  <a class="skip" href="#main">Naar inhoud</a>
+  <header class="site-header">
+    <div class="wrap nav-wrap">
+      <a class="brand" href="index.html">
+        <img src="assets/mark.svg" alt="" width="40" height="40">
+        <span>hidden<span>trails.</span><small>DISCOVER THE UNEXPECTED</small></span>
+      </a>
+      <a class="text-link back-link" href="index.html">← Terug naar home</a>
+    </div>
+  </header>
+  <main id="main" class="booking-main" data-trail-role="guest">
+    <div class="booking-art">
+      <div>
+        <h1>Mijn <em>trail.</em></h1>
+        <p>Ontdek je wandeling, één aanwijzing tegelijk.</p>
+      </div>
+    </div>
+    <div class="booking-body">
+      <form id="trail-login" method="post">
+        <h2>Open je uitnodiging</h2>
+        <label for="trail-code">Wandelcode</label>
+        <input id="trail-code" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="64" required>
+        <button type="submit" class="btn btn-primary">Bekijk mijn trail <span aria-hidden="true">↗</span></button>
+      </form>
+      <noscript><p>Schakel JavaScript in om je trail te openen.</p></noscript>
+      <div class="booking-status" id="trail-status" role="status" hidden></div>
+      <section id="trail-card" class="trail-stage" aria-labelledby="trail-title" hidden>
+        <span class="eyebrow" id="trail-counter"></span>
+        <h2 id="trail-title" tabindex="-1"></h2>
+        <p id="trail-copy"></p>
+        <a id="trail-map" class="text-link" target="_blank" rel="noopener noreferrer" hidden>Open kaart ↗</a>
+        <form id="trail-answer-form" method="post" hidden>
+          <label for="trail-answer">Jullie antwoord</label>
+          <input id="trail-answer" type="text" autocomplete="off" maxlength="120" required>
+          <button type="submit" class="btn btn-primary">Controleer antwoord</button>
+        </form>
+      </section>
+      <button id="trail-logout" type="button" class="btn btn-outline trail-logout" hidden>Afmelden</button>
+    </div>
+  </main>
+  <footer class="footer">
+    <div class="wrap footer-bottom">
+      <span>© <span data-year>2026</span> Hidden Trails</span>
+      <a href="privacy.html">Privacy</a>
+    </div>
+  </footer>
+</body>
+</html>
