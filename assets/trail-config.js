@@ -1,2 +1,2 @@
-// Set this to the deployed trail API URL. Leave empty to show the setup message.
-window.hiddenTrailsApi = '';
+// HTTPS endpoint for the Cloudflare trail service.
+window.hiddenTrailsApi = 'https://hidden-trails-api.willem-bastiaens.workers.dev';
