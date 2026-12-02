@@ -9,10 +9,10 @@
   <title>Mijn trail — Hidden Trails</title>
   <link rel="icon" href="assets/mark.svg" type="image/svg+xml">
   <link rel="stylesheet" href="assets/style.css">
-  <link rel="stylesheet" href="assets/trail.css">
+  <link rel="stylesheet" href="assets/trail.css?v=2">
   <script defer src="assets/app.js"></script>
   <script defer src="assets/trail-config.js"></script>
-  <script defer src="assets/trail.js?v=6"></script>
+  <script defer src="assets/trail.js?v=7"></script>
 </head>
 <body class="subpage trail-page">
   <a class="skip" href="#main">Naar inhoud</a>
@@ -57,6 +57,10 @@
           <input id="trail-answer" type="text" autocomplete="off" maxlength="120" required>
           <button type="submit" class="btn btn-primary">Controleer antwoord</button>
         </form>
+        <nav class="trail-navigation" aria-label="Wandelstappen" hidden>
+          <button id="trail-previous" type="button" class="btn btn-outline" hidden><span aria-hidden="true">←</span> Vorige stap</button>
+          <button id="trail-next" type="button" class="btn btn-outline" hidden>Volgende stap <span aria-hidden="true">→</span></button>
+        </nav>
       </section>
       <button id="trail-logout" type="button" class="btn btn-outline trail-logout" hidden>Afmelden</button>
     </div>

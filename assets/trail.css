@@ -5,6 +5,7 @@
 .trail-stage a { display: inline-block; margin-bottom: 1rem; }
 .trail-stage form { max-width: 24rem; }
 .trail-stage h2:focus { outline: none; }
+.trail-navigation { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: 1.25rem; }
 #trail-answer { text-transform: none; }
 .trail-logout { margin-top: 1rem; }
 .trail-page button:disabled { opacity: .55; cursor: default; transform: none; }

@@ -18,8 +18,12 @@
   const answerForm = byId('trail-answer-form');
   const answerInput = byId('trail-answer');
   const answerButton = answerForm.querySelector('button');
+  const previousButton = byId('trail-previous');
+  const nextButton = byId('trail-next');
+  const navigation = previousButton.closest('nav');
   let code = '';
   let state;
+  let reviewIndex = null;
   let busy = false;
 
   function savedInvite() {
@@ -61,6 +65,8 @@
   function reset() {
     code = '';
     state = undefined;
+    reviewIndex = null;
+    answerInput.value = '';
     remember('');
     card.hidden = true;
     logout.hidden = true;
@@ -68,9 +74,10 @@
     codeInput.value = '';
   }
 
-  function render(next) {
-    const changed = !state || state.phase !== next.phase || state.solved !== next.solved;
-    state = next;
+  function render(focus = false) {
+    const history = state.previous ?? [];
+    const reviewing = reviewIndex !== null;
+    const next = reviewing ? history[reviewIndex] : state;
     login.hidden = true;
     codeInput.value = '';
     logout.hidden = false;
@@ -78,15 +85,15 @@
     const upcoming = next.phase === 'upcoming';
     const atStart = next.phase === 'start';
     const stage = upcoming || atStart ? '' : next.phase === 'question'
-      ? 'Opdracht ' + (next.solved + 1) + ' van ' + next.total
+      ? 'Opdracht ' + ((reviewing ? next.step : state.solved) + 1) + ' van ' + state.total
       : 'Laatste aanwijzing';
-    counter.textContent = next.role === 'test' ? ['Proefwandeling', stage].filter(Boolean).join(' · ') : stage;
+    counter.textContent = state.role === 'test' ? ['Proefwandeling', stage].filter(Boolean).join(' · ') : stage;
     title.textContent = upcoming ? 'Je trail staat klaar' : next.card.title;
     copy.textContent = upcoming ? 'De startlocatie en praktische info verschijnen op ' + new Intl.DateTimeFormat(
       'nl-BE', { dateStyle: 'long', timeStyle: 'short', timeZone: 'Europe/Brussels' }
     ).format(new Date(next.revealAt)) + '.' : next.card.text;
     startTime.hidden = !atStart;
-    startButton.hidden = !atStart;
+    startButton.hidden = !atStart || reviewing;
     startAvailability.hidden = !atStart || next.canStart !== false;
     if (!startAvailability.hidden) {
       const opensAt = new Intl.DateTimeFormat('nl-BE', {
@@ -103,9 +110,20 @@
     map.textContent = atStart ? 'Bekijk parkeerlocatie ↗' : 'Open kaart ↗';
     if (next.card?.map) map.href = next.card.map;
     else map.removeAttribute('href');
-    answerForm.hidden = next.phase !== 'question';
-    if (changed) answerInput.value = '';
-    if (changed) title.focus({ preventScroll: true });
+    answerForm.hidden = reviewing || next.phase !== 'question';
+    previousButton.hidden = (reviewIndex ?? history.length) === 0;
+    nextButton.hidden = !reviewing;
+    navigation.hidden = previousButton.hidden && nextButton.hidden;
+    if (focus) title.focus();
+  }
+
+  function move(direction) {
+    const length = state?.previous?.length ?? 0;
+    const index = (reviewIndex ?? length) + direction;
+    if (index < 0 || index > length) return;
+    reviewIndex = index === length ? null : index;
+    message('');
+    render(true);
   }
 
   async function update(path, payload) {
@@ -147,14 +165,15 @@
       if (!response.ok) throw new Error('Trail request failed');
       const next = await response.json();
       const stepChanged = !state || state.phase !== next.phase || state.solved !== next.solved;
-      const contentChanged = stepChanged || state.canStart !== next.canStart
-        || state.revealAt !== next.revealAt || state.opensAt !== next.opensAt || state.time !== next.time
-        || state.card?.title !== next.card?.title || state.card?.text !== next.card?.text
-        || state.card?.map !== next.card?.map || state.total !== next.total;
+      const contentChanged = JSON.stringify(state) !== JSON.stringify(next);
       if (!state) remember(code);
-      if (contentChanged) render(next);
+      state = next;
+      const reviewEnded = reviewIndex !== null && !state.previous?.[reviewIndex];
+      if (reviewEnded) reviewIndex = null;
+      if (stepChanged) answerInput.value = '';
+      if (contentChanged) render(reviewEnded || (stepChanged && reviewIndex === null));
       if (stepChanged || status.dataset.connection === 'lost') {
-        message(path === '/trail/answer' && next.phase === 'question'
+        message(path === '/trail/answer' && next.phase === 'question' && reviewIndex === null
           ? 'Juist! De volgende aanwijzing staat klaar.' : '');
       }
       delete status.dataset.connection;
@@ -183,10 +202,12 @@
   });
   answerForm.addEventListener('submit', (event) => {
     event.preventDefault();
-    if (state?.phase !== 'question') return;
+    if (reviewIndex !== null || state?.phase !== 'question') return;
     message('');
     void update('/trail/answer', { step: state.solved, answer: answerInput.value });
   });
+  previousButton.addEventListener('click', () => move(-1));
+  nextButton.addEventListener('click', () => move(1));
   logout.addEventListener('click', () => {
     reset();
     message('');
@@ -201,7 +222,7 @@
   }
   setInterval(() => {
     if (code && state && !document.hidden) {
-      void update(state.phase === 'question' && state.solved === 0 ? '/trail/state?start=1' : '/trail/state');
+      void update('/trail/state');
     }
   }, 4000);
 })();
