@@ -77,9 +77,10 @@
     card.hidden = false;
     const upcoming = next.phase === 'upcoming';
     const atStart = next.phase === 'start';
-    counter.textContent = upcoming || atStart ? '' : next.phase === 'question'
+    const stage = upcoming || atStart ? '' : next.phase === 'question'
       ? 'Opdracht ' + (next.solved + 1) + ' van ' + next.total
       : 'Laatste aanwijzing';
+    counter.textContent = next.role === 'test' ? ['Proefwandeling', stage].filter(Boolean).join(' · ') : stage;
     title.textContent = upcoming ? 'Je trail staat klaar' : next.card.title;
     copy.textContent = upcoming ? 'De startlocatie en praktische info verschijnen op ' + new Intl.DateTimeFormat(
       'nl-BE', { dateStyle: 'long', timeStyle: 'short', timeZone: 'Europe/Brussels' }
@@ -145,11 +146,14 @@
       }
       if (!response.ok) throw new Error('Trail request failed');
       const next = await response.json();
-      const stateChanged = !state || state.phase !== next.phase || state.solved !== next.solved
-        || state.canStart !== next.canStart;
+      const stepChanged = !state || state.phase !== next.phase || state.solved !== next.solved;
+      const contentChanged = stepChanged || state.canStart !== next.canStart
+        || state.revealAt !== next.revealAt || state.opensAt !== next.opensAt || state.time !== next.time
+        || state.card?.title !== next.card?.title || state.card?.text !== next.card?.text
+        || state.card?.map !== next.card?.map || state.total !== next.total;
       if (!state) remember(code);
-      if (stateChanged) render(next);
-      if (stateChanged || status.dataset.connection === 'lost') {
+      if (contentChanged) render(next);
+      if (stepChanged || status.dataset.connection === 'lost') {
         message(path === '/trail/answer' && next.phase === 'question'
           ? 'Juist! De volgende aanwijzing staat klaar.' : '');
       }
@@ -196,7 +200,7 @@
     // Login is still available.
   }
   setInterval(() => {
-    if (code && state && state.phase !== 'final' && !document.hidden) {
+    if (code && state && !document.hidden) {
       void update(state.phase === 'question' && state.solved === 0 ? '/trail/state?start=1' : '/trail/state');
     }
   }, 4000);
