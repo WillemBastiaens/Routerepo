@@ -1,0 +1,60 @@
+html { scroll-padding:0 }
+body { background:var(--cream); overflow-x:clip }
+.wrap { max-width:1140px }
+header { display:flex; align-items:center; justify-content:space-between; height:88px; border-bottom:1px solid var(--line) }
+time,.more { font-size:.78rem; font-weight:700; letter-spacing:.13em }
+.intro { display:grid; grid-template-columns:55% 40%; gap:32px 5%; align-content:center; padding:clamp(54px,7vh,100px) 0 }
+.copy { align-self:end }
+.eyebrow { gap:14px; margin-bottom:16px }
+.eyebrow:before { content:""; width:38px; height:2px; background:#829848 }
+h1 { font-size:clamp(4rem,9.3vw,8.5rem); margin:0 0 .45em -.035em }
+h1 em { position:relative }
+h1 svg { position:absolute; width:100%; bottom:-.035em; left:0; z-index:-1; overflow:visible }
+.copy p { max-width:26em; font-size:clamp(1.05rem,1.45vw,1.24rem); color:var(--green) }
+.copy p+p { margin-top:1em }
+strong { color:var(--ink) }
+.photo { display:block; cursor:zoom-in; rotate:var(--tilt,0deg); background:var(--paper); padding:clamp(7px,1vw,14px); box-shadow:0 16px 35px #0e201727,0 2px 6px #0e20171a }
+.photo img { width:100%; height:auto }
+.cover { grid-column:2; grid-row:1/3; --tilt:3deg; width:min(100%,52vh); justify-self:center; align-self:center; position:relative }
+.cover:after { content:""; position:absolute; width:36%; height:7%; top:-3%; left:32%; rotate:-9deg; background:#e2d7b6ce; clip-path:polygon(0 0,100% 0,99% 25%,100% 50%,99% 70%,100% 100%,0 100%,1% 75%,0 50%,1% 25%) }
+.more { display:flex; gap:12px; align-items:center; align-self:start; justify-self:start; text-transform:uppercase; font-size:.68rem }
+.more span { display:grid; place-items:center; width:42px; height:42px; background:var(--sage); border-radius:50%; font-size:1.3rem; letter-spacing:0 }
+#fotos { background:var(--ink) url(../assets/contours.svg); overflow:hidden }
+.prints { display:grid; grid-template-columns:repeat(3,1fr); gap:3%; padding:clamp(86px,10vw,145px) 0 }
+.prints a:first-child { --tilt:-5deg }
+.prints a:nth-child(2) { --tilt:2deg; margin-top:-9%; align-self:start }
+.prints a:last-child { --tilt:5deg }
+figure { margin:clamp(54px,7vw,100px) auto; width:min(84%,730px); text-align:center }
+figcaption { font:clamp(2rem,4vw,3.8rem) var(--serif); letter-spacing:-.05em; margin-top:.65em }
+figcaption em { color:#788c40 }
+@media(max-width:760px) {
+  .wrap { width:88% }
+  header { height:72px }
+  time { font-size:.69rem }
+  .intro { display:flex; flex-direction:column; padding:36px 0; gap:28px; text-align:center }
+  .copy,.more { align-self:center }
+  h1 { font-size:15.5vw }
+  .eyebrow:before { display:none }
+  .copy p { font-size:1rem; text-wrap:pretty }
+  .cover { width:min(78%,340px); margin:6px auto }
+  .prints { grid-template-columns:1fr 1fr; gap:0; padding:60px 0 }
+  .prints a:first-child { grid-column:1/3; width:74%; justify-self:center; margin-bottom:-5% }
+  .prints a:nth-child(2) { --tilt:4deg; margin-top:0 }
+  .prints a:last-child { --tilt:-4deg; margin-top:16%; align-self:start }
+}
+dialog { background:transparent; color:white; padding:0; border:0; max-width:96vw; max-height:100dvh; text-align:center }
+dialog::backdrop { background:#091b17f5 }
+dialog img { max-width:94vw; max-height:calc(100dvh - 128px); margin:auto; touch-action:pan-y pinch-zoom }
+dialog div { display:flex; align-items:center; justify-content:center; gap:22px }
+dialog button { color:white; background:none; border:none; font-size:28px; width:54px; height:56px }
+.close { display:block; margin-left:auto; font-size:36px }
+html:has(dialog[open]) { overflow:hidden }
+@media(prefers-reduced-motion:no-preference) {
+  .photo { transition:scale .3s }
+  @media(hover:hover) { .photo:hover { scale:1.035; z-index:2 } }
+  .cover,.arrive { animation:place .75s cubic-bezier(.2,.8,.25,1) backwards }
+  .prints .arrive:nth-child(2) { animation-delay:.12s }
+  .prints .arrive:last-child { animation-delay:.24s }
+  @keyframes place { from { opacity:0; transform:translateY(45px) rotate(-5deg) } }
+}
+@media(prefers-reduced-motion:reduce) { html { scroll-behavior:auto } }
